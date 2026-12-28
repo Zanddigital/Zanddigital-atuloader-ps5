@@ -8,7 +8,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/release.yml]
+    paths:
+      - .github/workflows/release.yml
+      - assets/icon.svg
+      - include/installer_config.h
+      - frontend/autoloader/index.html
+      - frontend/autoloader/style.css
+      - frontend/installer-page/index.html
+      - Makefile
+      - build_release.sh
 
 jobs:
   build-linux:

@@ -252,3 +252,29 @@ body {
   #zand-brand small { font-size:.5rem; }
   #hud { top:8px; right:8px; font-size:11px; }
 }
+
+/* ZAND DIGITAL Persian responsibility notice and official channels */
+#footer {
+  width: min(96%, 1100px);
+  bottom: 7px;
+  padding: 7px 12px;
+  color: #a9bad3;
+  background: rgba(2, 8, 22, .90);
+  border: 1px solid rgba(22, 126, 255, .35);
+  border-radius: 9px;
+  box-shadow: 0 0 16px rgba(0, 95, 255, .16);
+  font-size: 10px;
+  line-height: 1.55;
+  direction: rtl;
+  box-sizing: border-box;
+}
+#footer .buildInfo, #footer .sourceInfo { margin-bottom: 2px; }
+#footer #zandDisclaimer { color: #cbd8eb; }
+#footer #zandSocials { display:flex; justify-content:center; flex-wrap:wrap; gap: 5px 16px; margin-top:3px; }
+#footer #zandSocials a { color:#54bdff; font-weight:700; text-decoration:none; }
+#footer a { color:#62baff; }
+@media (max-width:600px) {
+  #footer { width:96%; bottom:4px; padding:5px 7px; font-size:8px; line-height:1.35; }
+  #footer #zandSocials { gap:3px 12px; }
+  #loader { padding-bottom: 6.5rem; box-sizing:border-box; }
+}

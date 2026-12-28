@@ -23,8 +23,8 @@
 
 ## برنامه کار
 
-- [ ] انتقال کامل سورس و وابستگی‌های مرجع با حفظ تاریخچه/مجوزهای لازم
-- [ ] افزودن هویت بصری ZAND DIGITAL به آیکون و رابط نصب
+- [ ] تکمیل checkout محتوای وابستگی‌های submodule در محیط build
+- [x] افزودن هویت بصری ZAND DIGITAL به آیکون و رابط نصب
 - [ ] بررسی زنجیره build و تولید فایل installer ELF و میزبان PC
 - [ ] اجرای تست‌های خودکار پروژه
 - [ ] آزمایش نصب، اجرای آفلاین و payload loading روی کنسول‌های واقعی
@@ -36,4 +36,4 @@ An independent ZAND DIGITAL-branded adaptation of the upstream PS5 WebKit Autolo
 Upstream project and credits: https://github.com/itsPLK/ps5-webkit-autoloader  
 License: GPL-3.0 (upstream license and all required notices must be retained).
 
-This repository is separate from all other Zanddigital PS4 and PS5 projects.
+This repository is separate from all other Zanddigital PS4 and PS5 projects. Branding assets are original ZAND DIGITAL adaptations; exploit/payload code and upstream notices remain attributed to their original authors.

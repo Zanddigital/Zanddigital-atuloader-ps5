@@ -33,11 +33,11 @@
 
 ## برنامه کار
 
-- [ ] تکمیل checkout محتوای وابستگی‌های submodule در محیط build
+- [x] checkout بازگشتی submoduleها در اجرای موفق GitHub Actions
 - [x] افزودن هویت بصری ZAND DIGITAL به آیکون و رابط نصب
-- [ ] بررسی زنجیره build و تولید فایل installer ELF و میزبان PC
-- [ ] اجرای تست‌های خودکار پروژه
-- [ ] آزمایش نصب، اجرای آفلاین و payload loading روی کنسول‌های واقعی
+- [x] ساخت موفق installer ELF، میزبان Python و میزبان Windows EXE در GitHub Actions
+- [ ] اجرای مجموعه تست‌های خودکار پروژه (در workflow انتشار اجرا نشده؛ نیازمند اجرای جداگانه)
+- [ ] آزمایش نصب، اجرای آفلاین و payload loading روی کنسول‌های واقعی (هنوز انجام نشده)
 
 ## English
 

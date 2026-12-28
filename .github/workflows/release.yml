@@ -53,8 +53,8 @@ jobs:
         with:
           name: linux-build
           path: |
-            webkit-autoloader-installer_v*.elf
-            webkit-autoloader-host_v*.py
+            zand-digital-autoloader-installer_v*.elf
+            zand-digital-autoloader-host_v*.py
             assets/icon.ico
           retention-days: 1
 
@@ -130,6 +130,8 @@ jobs:
             CHANGELOG="First Release."
           fi
 
+          sha256sum "$ELF" "$PY" "$EXE" > SHA256SUMS.txt
+
           cat > release_body.md <<EOF
           ## Downloads
 
@@ -147,4 +149,4 @@ jobs:
           gh release create "$TAG" \
             --title "$TAG" \
             --notes-file release_body.md \
-            "$ELF" "$PY" "$EXE"
+            "$ELF" "$PY" "$EXE" SHA256SUMS.txt

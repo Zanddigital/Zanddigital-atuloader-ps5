@@ -53,10 +53,10 @@ jobs:
         run: |
           TAG="${{ steps.version.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists. Aborting."
-            exit 1
+            echo "Release $TAG already exists. The final job will refresh its assets."
+          else
+            echo "Release $TAG does not exist. A new release will be created."
           fi
-          echo "Release $TAG does not exist. Proceeding."
 
       - name: Build WebKit Autoloader Installer & Host Script
         run: |

@@ -85,7 +85,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-build
-          path: dist/webkit-autoloader-host_v*.exe
+          path: dist/zand-digital-autoloader-host_v*.exe
           retention-days: 1
 
   create-release:

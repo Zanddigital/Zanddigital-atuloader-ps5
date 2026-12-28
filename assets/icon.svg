@@ -5,7 +5,7 @@
  <filter id="glow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="21" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <g filter="url(#glow)" stroke="url(#blue)" stroke-width="31" stroke-linejoin="round">
- <path d="M54 152H570L486 284H258L666 603H174L270 603H426L54 188Z" fill="url(#chrome)"/>
+ <path d="M54 152H570L486 284H258L666 735H174L270 603H426L54 188Z" fill="url(#chrome)"/>
  <path d="M594 152H829Q994 152 994 320V565Q994 735 829 735H565L678 603H810Q858 603 858 552V332Q858 284 810 284H486Z" fill="url(#chrome)"/>
 </g>
 <path d="M102 872H922" stroke="#0a78ff" stroke-width="12" filter="url(#glow)"/>

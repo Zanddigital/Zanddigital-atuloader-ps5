@@ -1,0 +1,39 @@
+# ZAND DIGITAL — PS5 WebKit Autoloader
+
+نسخه اختصاصی فروشگاه زند دیجیتال از پروژه PS5 WebKit Autoloader
+
+**هدف پشتیبانی اعلام‌شده در پروژه مرجع:** فریمورهای PS5 نسخه 3.00 تا 13.60. این بازه تا زمان ساخت و آزمایش نسخه نهایی روی کنسول، تضمین سازگاری این مخزن محسوب نمی‌شود.
+
+## وضعیت پروژه
+
+این مخزن برای توسعه مستقل نسخه ZAND DIGITAL ساخته شده است. مخزن‌های دیگر Zanddigital مربوط به PS4 و PS5 فریمورهای بالاتر از 14 هستند و در این پروژه تغییر داده نمی‌شوند.
+
+- برند: **ZAND DIGITAL**
+- نام فارسی: **فروشگاه زند دیجیتال**
+- پروژه مرجع: [itsPLK/ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader)
+- مجوز پروژه مرجع: GPL-3.0
+
+## اصول توسعه
+
+1. منطق exploit، زنجیره اجرا، نصب‌کننده ELF و فایل‌های اجرایی بدون بررسی و تست تغییر نمی‌کنند.
+2. تغییرات برندینگ ابتدا در رابط کاربری و دارایی‌های گرافیکی انجام می‌شوند.
+3. اعتبار سازگاری هر فریمور فقط پس از بررسی سورس، ساخت موفق و آزمایش عملی اعلام خواهد شد.
+4. مجوز GPL-3.0 و انتساب نویسندگان و وابستگی‌های پروژه مرجع حفظ می‌شود.
+5. این مخزن مستقل است و هیچ فایل یا تنظیمی از مخزن‌های دیگر Zanddigital را تغییر نمی‌دهد.
+
+## برنامه کار
+
+- [ ] انتقال کامل سورس و وابستگی‌های مرجع با حفظ تاریخچه/مجوزهای لازم
+- [ ] افزودن هویت بصری ZAND DIGITAL به آیکون و رابط نصب
+- [ ] بررسی زنجیره build و تولید فایل installer ELF و میزبان PC
+- [ ] اجرای تست‌های خودکار پروژه
+- [ ] آزمایش نصب، اجرای آفلاین و payload loading روی کنسول‌های واقعی
+
+## English
+
+An independent ZAND DIGITAL-branded adaptation of the upstream PS5 WebKit Autoloader. The upstream project documents support for PS5 firmware 3.00–13.60. Compatibility of this fork must be verified by building and testing the resulting artifacts; branding alone does not establish firmware support.
+
+Upstream project and credits: https://github.com/itsPLK/ps5-webkit-autoloader  
+License: GPL-3.0 (upstream license and all required notices must be retained).
+
+This repository is separate from all other Zanddigital PS4 and PS5 projects.

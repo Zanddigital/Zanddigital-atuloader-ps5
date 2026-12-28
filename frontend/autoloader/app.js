@@ -24,16 +24,24 @@
   var label = element('div', 'progressLabel', progress);
   var config = window.WKAL_PAGE || {};
   if (config.version) {
-    document.title = 'WebKit Autoloader v' + config.version + ' by PLK' +
+    document.title = 'ZAND DIGITAL Autoloader v' + config.version + ' by PLK' +
       (config.buildTime ? ' (built ' + config.buildTime + ')' : '');
   }
   var footer = element('div', 'footer', document.body);
-  element('div', 'buildInfo', footer, 'WebKit Autoloader' +
+  element('div', 'buildInfo', footer, 'ZAND DIGITAL Autoloader' +
     (config.version ? ' v' + config.version : '') + ' by PLK' +
     (config.buildTime ? ' (built ' + config.buildTime + ')' : ''));
-  var source = element('div', 'sourceInfo', footer, 'This project is free and open source: ');
+  var source = element('div', 'sourceInfo', footer, 'پروژه متن‌باز بر پایه کار اصلی PLK: ');
   var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');
   link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';
+  var notice = element('div', 'zandDisclaimer', footer, "مسئولیت استفاده از این ابزار، اجرای اکسپلویت و هرگونه تغییر نرم‌افزاری روی کنسول بر عهده کاربر است. فروشگاه زند دیجیتال صرفاً این ابزار را ارائه می‌کند و مسئولیتی در قبال خرابی احتمالی کنسول، از دست رفتن اطلاعات، محدودیت یا مسدود شدن حساب و کنسول، یا سایر پیامدهای استفاده نادرست و خارج از دستورالعمل ندارد. پیش از استفاده، از اطلاعات مهم خود نسخه پشتیبان تهیه کنید.");
+  notice.dir = 'rtl';
+  var socials = element('div', 'zandSocials', footer);
+  socials.dir = 'rtl';
+  var instagram = element('a', 'zand-instagram', socials, 'Instagram'); instagram.href = 'https://instagram.com/zand_digital'; instagram.target = '_blank'; instagram.rel = 'noopener noreferrer';
+  var youtube = element('a', 'zand-youtube', socials, 'YouTube'); youtube.href = 'https://youtube.com/@zand_digital'; youtube.target = '_blank'; youtube.rel = 'noopener noreferrer';
+  var telegram = element('a', 'zand-telegram', socials, 'Telegram'); telegram.href = 'https://t.me/zand_digital'; telegram.target = '_blank'; telegram.rel = 'noopener noreferrer';
+
 
   var percent = 0;
   var finished = false;

@@ -69,8 +69,8 @@ jobs:
         with:
           name: linux-build
           path: |
-            webkit-autoloader-installer_v*.elf
-            webkit-autoloader-host_v*.py
+            zand-digital-autoloader-installer_v*.elf
+            zand-digital-autoloader-host_v*.py
             assets/icon.ico
           retention-days: 1
 
@@ -148,6 +148,8 @@ jobs:
             CHANGELOG="First Release."
           fi
 
+          sha256sum "$ELF" "$PY" "$EXE" > SHA256SUMS.txt
+
           cat > release_body.md <<EOF
           > [!WARNING]
           > This is a **pre-release / test build** from branch \`${{ inputs.branch }}\`. It is intended for early testing and may contain bugs, experimental features, or unfinished changes.
@@ -170,4 +172,4 @@ jobs:
             --target "$SHA" \
             --title "$TAG (pre-release)" \
             --notes-file release_body.md \
-            "$ELF" "$PY" "$EXE"
+            "$ELF" "$PY" "$EXE" SHA256SUMS.txt

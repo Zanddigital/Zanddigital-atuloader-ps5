@@ -32,15 +32,15 @@ jobs:
       - name: Run project tests
         run: make test
 
-      - name: Build installer and PC host
-        run: |
-          chmod +x build_release.sh
-          ./build_release.sh
-
       - name: Read build version
         id: version
         shell: bash
         run: echo "full_version=$(python3 tools/gen_version.py --print)" >> "$GITHUB_OUTPUT"
+
+      - name: Build installer and PC host
+        run: |
+          chmod +x build_release.sh
+          ./build_release.sh
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4

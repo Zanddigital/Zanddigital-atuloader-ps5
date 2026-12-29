@@ -27,7 +27,7 @@ endif
 # Modular autoloader page carrying autoloader.js (selection orchestrator),
 # Wobkot Relapse, autoload.js, autoload.elf, and elfldr.elf.
 # All assets are cached individually via AppCache or served via HTTP.
-ELFLDR_TAG ?= $(shell git -C third_party/ps5-elfldr describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)
+ELFLDR_TAG ?= $(or $(shell git -C third_party/ps5-elfldr tag --points-at HEAD --list 'v[0-9]*' --sort=-version:refname 2>/dev/null | head -n 1),v0.28.1-8e1af35)
 ELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf
 APP_PAGE := build/autoloader/index.html
 HOST_PAGE := build/host/index.html
@@ -36,7 +36,7 @@ REGISTRY := include/file_registry.h include/file_registry.c
 ICONS := assets/icon0.png assets/icon.ico
 INSTALLER_LOGO := frontend/installer-page/logo.svg
 HOST_PAYLOAD ?= $(ELF)
-PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
+PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.9-e026df9)
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
 HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)
 
@@ -118,7 +118,7 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --payload-bin $(HOST_PAYLOAD)
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
-	    --version $(BUILD_VERSION) --name "ZAND DIGITAL AUTOLOADER" --output webkit-autoloader-host.py
+	    --version $(BUILD_VERSION) --name "ZANDDIGITAL ATULOADER" --output webkit-autoloader-host.py
 
 dev: page
 	$(PYTHON) -m http.server 8123 --bind 127.0.0.1 --directory build/autoloader

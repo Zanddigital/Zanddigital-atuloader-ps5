@@ -93,13 +93,13 @@ jobs:
           path: .
 
       - name: Build Windows Executable
-        run: pyinstaller --onefile --noconfirm --icon assets/icon.ico --name webkit-autoloader-host_v${{ needs.build-linux.outputs.full_version }} "webkit-autoloader-host_v${{ needs.build-linux.outputs.full_version }}.py"
+        run: pyinstaller --onefile --noconfirm --icon assets/icon.ico --name zand-digital-autoloader-host_v${{ needs.build-linux.outputs.full_version }} "zand-digital-autoloader-host_v${{ needs.build-linux.outputs.full_version }}.py"
 
       - name: Upload Windows Executable Artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-build
-          path: dist/webkit-autoloader-host_v*.exe
+          path: dist/zand-digital-autoloader-host_v*.exe
           retention-days: 1
 
   create-release:
@@ -136,9 +136,9 @@ jobs:
           SHA="${{ needs.build-linux.outputs.sha }}"
           REPO="${{ github.repository }}"
 
-          ELF="webkit-autoloader-installer_v${FULL}.elf"
-          PY="webkit-autoloader-host_v${FULL}.py"
-          EXE="webkit-autoloader-host_v${FULL}.exe"
+          ELF="zand-digital-autoloader-installer_v${FULL}.elf"
+          PY="zand-digital-autoloader-host_v${FULL}.py"
+          EXE="zand-digital-autoloader-host_v${FULL}.exe"
           EXE_BASE="$(basename "${EXE}")"
 
           PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")

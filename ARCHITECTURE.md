@@ -13,20 +13,29 @@ modular page, without an iframe or generated-code patches.
 ## Runtime
 
 `tools/build_modular_page.py` stages the modular frontend directory (`index.html`,
-`style.css`, `app.js`, `src/`, `vendor/wobkot/`, `offsets/`, `shared/`,
+`preflight.js`, `style.css`, `app.js`, `src/`, `vendor/wobkot/`, `offsets/`, `shared/`,
 `payloads/`, and the payload ELF).
-The entry page (`index.html`) is lightweight (~1.3 KB), while all scripts, Wobkot
-firmware data, and binary payloads are pre-cached individually via HTML5 AppCache (`cache.appcache`)
-and requested via standard relative URLs. This keeps the JavaScript heap virtually empty
-when Wobkot starts, avoiding Out-Of-Memory (OOM) crashes on the PS5.
+The entry page (`index.html`) runs the small `preflight.js` check before it loads any
+Wobkot scripts. The check probes loopback TCP port 9021 through elfldr's harmless HTTP
+GET handler. A responding loader blocks the second exploit attempt; an inconclusive
+probe requires an explicit confirmation after a full power-off/restart. Only then are
+Wobkot scripts loaded. The remaining scripts, firmware data, and binary payloads are
+pre-cached individually via HTML5 AppCache (`cache.appcache`). This avoids reinitializing
+the memory-intensive WebKit exploit when an ELF loader is already active; it cannot
+eliminate unrelated WebKit OOMs or exploit instability on a fresh run.
 
-The autoloader runs `payloads/autoloader.js` first as its selection orchestrator:
+The lightweight page preflight runs before Wobkot initialization. The later
+`payloads/autoloader.js` check is a second line of defense and now fails closed if it
+cannot determine loader or privilege state. It runs only after WebKit userland is ready,
+so it is not a substitute for the preflight.
 
 1. `isElfldrRunning(api)` probes `127.0.0.1:9021` via loopback TCP connect. If an
-   ELF loader is already accepting connections, the environment is already active:
-   it logs success, skips the kernel exploit and autoload, and exits cleanly.
-2. `isJailbroken(api)` probes if the process already has root privileges (`uid 0`
-   via `syscall(24)`). If already jailbroken, it skips the kernel exploit and autoload.
+   ELF loader is already accepting connections, it skips the kernel exploit and autoload.
+   If the probe fails unexpectedly, the queue stops instead of treating uncertainty as
+   proof that another exploit attempt is safe.
+2. `isJailbroken(api)` probes whether the process already has root privileges (`uid 0`
+   via `syscall(24)`). A confirmed root process skips the kernel exploit; an unknown
+   result stops the queue.
 3. If exploitation is needed, `selectExploit()` dispatches Wobkot Relapse on
    every supported firmware.
 4. The orchestrator pre-fetches `payloads/relapse.js`, `payloads/autoload.js`,
@@ -80,7 +89,10 @@ The build stages the upstream remote-loader sources without patching them:
 - `make clean`: remove generated pages, registry and unversioned artifacts; retain
   verified downloads in `build/deps/` for offline rebuilds.
 
-`frontend/autoloader/style.css` and `app.js` provide the log panel, progress bar,
+`frontend/preflight.js` is bundled into both the homescreen AppCache page and the PC-host
+page. The Windows EXE is packaged from that same generated PC-host page, while the native
+ELF installer caches the same modular page for the homescreen tile; both therefore use the
+same early guard. `frontend/autoloader/style.css` and `app.js` provide the log panel, progress bar,
 and status footer on the autoloader page and the PC setup page. The script moves the existing console into the panel and observes
 its log lines for progress; it never wraps the exploit or replaces its APIs.
 Completion waits for the queue summary, including payload cleanup. An existing
@@ -142,7 +154,7 @@ and updates with two app configurations, embedded resources, service errors,
 notifications, browser launch, foreground-user cleanup, long-log truncation and
 raw DEFLATE. Native ELF compilation still uses the PS5 SDK.
 
-`make test` runs five local test suites. `tools/test_modular_build.py` verifies a clean
+`make test` runs six local test suites, including the early preflight gate. `tools/test_modular_build.py` verifies a clean
 Wobkot staging tree.
 `tools/test_elfldr_check.js` verifies
 the loopback probe and queue-stop behavior. `tools/test_autoload_payload.js` covers

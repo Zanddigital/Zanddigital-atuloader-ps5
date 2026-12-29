@@ -3,7 +3,7 @@
 #include "wkali.h"
 
 /* Settings consumed by remote-loader's shared native installer helpers. */
-#define INSTALLER_APP_NAME "ZAND DIGITAL Autoloader"
+#define INSTALLER_APP_NAME "ZANDDIGITAL Atuloader"
 #define INSTALLER_TITLE_ID WKAL_TITLE_ID
 #define INSTALLER_LOG_PREFIX "[ZAND]"
 #define INSTALLER_PARAM_JSON "assets/param.json"

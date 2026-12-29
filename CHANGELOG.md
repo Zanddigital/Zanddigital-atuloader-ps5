@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v0.9.2] - 2026-12-29
+
+### Dependencies
+* Pin the bundled `ps5-unified-autoloader` release to **v0.1.9**, which embeds **PS5 Payload Manager v0.6.7** (rebuilt with the latest SDK).
+
+### Branding
+* Rename the installed home-screen application to **ZANDDIGITAL Atuloader**.
+
 ## [v0.9.0] - 2026-12-07
 
 ### Dependencies

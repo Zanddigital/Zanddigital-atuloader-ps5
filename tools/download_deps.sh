@@ -49,7 +49,7 @@ if os.path.isfile(dest) and os.path.isfile(sidecar):
         sys.exit(0)
     print("Existing asset does not match the pinned release - re-checking...")
 
-def fetch(url, attempts=5):
+def fetch(url, attempts=5, headers=None):
     """Fetch a URL, tolerating GitHub's flaky release CDN.
 
     Two things break urllib against github.com release downloads:
@@ -63,10 +63,13 @@ def fetch(url, attempts=5):
 
     last = None
     for i in range(attempts):
-        req = urllib.request.Request(url, headers={
+        request_headers = {
             "User-Agent": "ps5-webkit-autoloader-build",
             "Accept-Encoding": "gzip",
-        })
+        }
+        if headers:
+            request_headers.update(headers)
+        req = urllib.request.Request(url, headers=request_headers)
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 data = resp.read()
@@ -79,7 +82,11 @@ def fetch(url, attempts=5):
     raise last
 
 try:
-    release = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))
+    api_headers = {"Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        api_headers["Authorization"] = f"Bearer {token}"
+    release = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=api_headers))
 except Exception as exc:
     print(f"Error: could not fetch release {tag} ({exc}).", file=sys.stderr)
     sys.exit(1)

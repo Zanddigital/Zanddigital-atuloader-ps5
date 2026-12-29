@@ -4,10 +4,13 @@
 <title>ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])</title>
 <body style="background:#111;color:#eee;font:24px sans-serif;margin:10%">
 <p id="status">Loading...</p>
+<button id="continue" hidden style="font:inherit;padding:12px 20px;margin-top:16px">Continue to Autoloader</button>
 <script>
 (function () {
   var version = '[[VERSION_PLACEHOLDER]]';
   var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
+  var status = document.getElementById('status');
+  var continueButton = document.getElementById('continue');
 
   var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
   var params = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search) : null;
@@ -18,17 +21,70 @@
   var fw = match ? parseFloat(match[1]) : 0;
 
   if (match && (fw < 3.00 || fw > 13.60)) {
-    document.getElementById('status').textContent = 'Unsupported firmware ' + match[1] + '.';
+    status.textContent = 'Unsupported firmware ' + match[1] + '.';
     return;
+  }
+
+  function targetUrl() {
+    var target = base + 'index.html';
+    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
+    return target;
+  }
+
+  function continueToApp() {
+    continueButton.hidden = true;
+    status.textContent = 'Starting Autoloader...';
+    location.replace(targetUrl());
+  }
+
+  continueButton.onclick = continueToApp;
+
+  // elfldr v0.28.1 accepts HTTP GET requests on port 9021. The deliberately
+  // nonexistent file URI makes uri_get_content fail before payload_spawn, so
+  // this probe does not transfer or execute an ELF. A response means the
+  // existing loader is alive; an inconclusive probe requires explicit consent.
+  function probeElfldr() {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        if (controller) controller.abort();
+        resolve('unknown');
+      }, 1500);
+
+      var options = { mode: 'no-cors', cache: 'no-store' };
+      if (controller) options.signal = controller.signal;
+
+      fetch('http://127.0.0.1:9021/?uri=file%3A%2F__zanddigital_health_probe_missing__', options)
+        .then(function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve('active');
+        })
+        .catch(function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve('unknown');
+        });
+    });
   }
 
   fetch(base + '__complete__').then(function (r) { return r.text(); }).then(function (marker) {
     if (marker.trim() !== version) throw new Error('Cache incomplete');
-    var target = base + 'index.html';
-    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
-    location.replace(target);
+    return probeElfldr();
+  }).then(function (state) {
+    if (state === 'active') {
+      status.textContent = 'ELF Loader is already active on 127.0.0.1:9021. To avoid a repeated exploit and memory errors, do not launch again. Fully restart the PS5 before a fresh run.';
+      return;
+    }
+    status.textContent = 'Could not confirm whether ELF Loader is active. For safety, do not continue if you already ran the exploit in this session. If this is a fresh run after a full restart, press Continue.';
+    continueButton.hidden = false;
   }).catch(function () {
-    document.getElementById('status').textContent = 'Cache incomplete. Run the installer again.';
+    status.textContent = 'Cache incomplete. Run the installer again.';
   });
 })();
 </script>

@@ -9,31 +9,16 @@
 </head>
 <body>
   <div id="zand-brand" aria-label="ZAND DIGITAL Autoloader"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M65 135H280L245 190H150L320 378H115L155 323H220L65 150Z"/><path d="M290 135H388Q457 135 457 205V307Q457 378 388 378H278L325 323H380Q400 323 400 302V210Q400 190 380 190H245Z"/></svg><span><b>ZAND DIGITAL</b><small>AUTOLOADER • PS5</small></span></div>
+  <div id="preflight-panel" role="status" aria-live="polite">
+    <h2>ZANDDIGITAL Autoloader</h2>
+    <p id="preflight-message">Checking whether an ELF Loader session is already active...</p>
+    <button id="preflight-continue" type="button" hidden>Continue (fresh boot only)</button>
+  </div>
   <div id="console"></div>
   <div id="hud">
     <div id="hud-addr" style="display: none;"></div>
     <div id="hud-fw">FW --</div>
   </div>
-
-  <script src="./src/wobkot_bootstrap.js"></script>
-  <script src="./vendor/wobkot/src/misc.js"></script>
-  <script src="./vendor/wobkot/src/ps5/impl.js"></script>
-  <script src="./vendor/wobkot/src/userland.js"></script>
-  <script src="./src/wobkot_adapter.js"></script>
-  <script>
-    window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
-    window.LOADER_CONFIG = {
-      ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]"
-    };
-    window.STANDALONE = {
-      title: "ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])",
-      modular: true,
-      payloads: [
-        { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
-      ]
-    };
-  </script>
-  <script src="./app.js"></script>
-  <script type="module" src="./src/site.js"></script>
+  <script src="./preflight.js"></script>
 </body>
 </html>

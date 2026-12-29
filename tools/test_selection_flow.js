@@ -77,48 +77,26 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function loadPointer(options) {
   const html = fs.readFileSync('frontend/pointer/index.html', 'utf8');
-  const code = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1]
+  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
-  const nodes = {
-    status: { textContent: '' },
-    continue: { hidden: true, onclick: null },
-  };
+  const nodes = { status: { textContent: '' } };
   const saved = new Map(Object.entries(options.seed || {}));
-  const requests = [];
   let target;
   const sandbox = {
     URLSearchParams,
-    AbortController,
     document: { getElementById: key => nodes[key] },
     navigator: {
       userAgent: options.fw ? 'PlayStation 5/' + options.fw : (options.ua !== undefined ? options.ua : 'Mozilla/5.0'),
     },
     localStorage: { getItem: key => (saved.has(key) ? saved.get(key) : null) },
     location: { search: options.search || '', replace: path => { target = path; } },
-    setTimeout: (fn, ms) => globalThis.setTimeout(fn, options.probeTimeout ? 1 : ms),
-    clearTimeout: id => globalThis.clearTimeout(id),
-    fetch: async (path, fetchOptions = {}) => {
-      requests.push(path);
-      if (path.endsWith('__complete__'))
-        return { text: async () => (options.incomplete ? 'wrong' : 'test-version') };
-      if (path.startsWith('http://127.0.0.1:9021/')) {
-        if (options.elfldrActive) return { type: 'opaque' };
-        if (options.probeTimeout) {
-          return new Promise((_resolve, reject) => {
-            if (fetchOptions.signal)
-              fetchOptions.signal.addEventListener('abort', () => { const error = new Error('Aborted'); error.name = 'AbortError'; reject(error); });
-          });
-        }
-        throw new TypeError('Connection refused');
-      }
-      throw new Error('Unexpected fetch: ' + path);
-    },
+    fetch: async () => ({ text: async () => (options.incomplete ? 'wrong' : 'test-version') }),
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
-  return { nodes, requests, target: () => target, continue: () => nodes.continue.onclick() };
+  return { nodes, target: () => target };
 }
 
 /* ---- autoloader orchestrator: payloads/autoloader.js ----------------------- */
@@ -163,25 +141,13 @@ function testSelectExploit() {
     assert.match(page.nodes.status.textContent, /Installed/);
   }
 
-  // 4. Pointer probes elfldr before entering the memory-heavy WebKit page.
+  // 4. Pointer redirects directly to the single index.html on complete cache.
   const pointer = loadPointer({ fw: '11.00' });
   await flush();
-  assert.equal(pointer.target(), undefined, 'An inconclusive probe must not auto-run the exploit');
-  assert.equal(pointer.nodes.continue.hidden, false, 'Fresh/unknown state requires explicit confirmation');
-  assert.match(pointer.nodes.status.textContent, /Could not confirm/);
-  pointer.continue();
   assert.equal(pointer.target(), '/app/test-version/index.html');
-
-  const active = loadPointer({ fw: '11.00', elfldrActive: true });
-  await flush();
-  assert.equal(active.target(), undefined, 'Active ELF loader must block relaunch');
-  assert.equal(active.nodes.continue.hidden, true, 'Do not offer a continue button when elfldr is active');
-  assert.match(active.nodes.status.textContent, /ELF Loader is already active/);
 
   const pDeskFw = loadPointer({ ua: 'Mozilla/5.0', search: '?fw=9.05' });
   await flush();
-  assert.equal(pDeskFw.target(), undefined);
-  pDeskFw.continue();
   assert.equal(pDeskFw.target(), '/app/test-version/index.html?fw=9.05');
 
   for (const badFw of ['2.50', '14.00']) {

@@ -1,4 +1,4 @@
-/* Lightweight preflight: detect an already-running elfldr before loading Wobkot. */
+/* Lightweight preflight: gate Wobkot initialization on the existing ELF loader state. */
 (function (global) {
   'use strict';
   var panel = document.getElementById('preflight-panel');
@@ -35,49 +35,20 @@
     });
   }
 
-  function loadScript(src, moduleScript) {
-    return new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      if (moduleScript) script.type = 'module';
-      script.src = src;
-      script.async = false;
-      script.onload = resolve;
-      script.onerror = function () { reject(new Error('Could not load ' + src)); };
-      document.body.appendChild(script);
-    });
-  }
-
-  async function startRuntime() {
+  function startRuntime() {
     button.hidden = true;
     button.disabled = true;
     message.textContent = 'Starting WebKit runtime...';
-    try {
-      global.WKAL_PAGE = {
-        version: '[[VERSION_PLACEHOLDER]]',
-        buildTime: '[[BUILD_TIME_PLACEHOLDER]]'
-      };
-      global.LOADER_CONFIG = { ELFLDR_ELF: 'shared/[[ELFLDR_FILENAME]]' };
-      global.STANDALONE = {
-        title: 'ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])',
-        modular: true,
-        payloads: [
-          { name: 'autoloader.js', url: 'payloads/autoloader.js', args: ['[[PAYLOAD_ELF_FILENAME]]'] }
-        ]
-      };
-
-      await loadScript('./src/wobkot_bootstrap.js', false);
-      await loadScript('./vendor/wobkot/src/misc.js', false);
-      await loadScript('./vendor/wobkot/src/ps5/impl.js', false);
-      await loadScript('./vendor/wobkot/src/userland.js', false);
-      await loadScript('./src/wobkot_adapter.js', false);
-      await loadScript('./app.js', false);
-      await loadScript('./src/site.js', true);
-      panel.hidden = true;
-    } catch (error) {
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.src = './src/site.js';
+    script.onload = function () { panel.hidden = true; };
+    script.onerror = function () {
       button.disabled = false;
       button.hidden = false;
-      message.textContent = 'Runtime could not be loaded: ' + error.message;
-    }
+      message.textContent = 'Could not load the WebKit runtime. Check the cached files and retry after a fresh restart.';
+    };
+    document.body.appendChild(script);
   }
 
   probeElfldr().then(function (state) {

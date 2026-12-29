@@ -1,6 +1,6 @@
 #pragma once
 
-/* Base version of the WebKit Autoloader (WKAL) content.
+/* Base version of the Zanddigital Atuloader (WKAL) content.
  * Bump this when the autoloader frontend changes — it triggers the app-cache
  * update and also marks the matching WKALI installer build. */
 #define WKAL_VERSION "0.9.1"
@@ -13,7 +13,7 @@
  * homebrew HTTP servers (must match the deeplink in assets/param.json.template) */
 #define WKALI_PORT 18181
 
-/* Title ID of the installed homescreen app ("WebKit Autoloader") */
+/* Title ID of the installed homescreen app ("Zanddigital Atuloader") */
 #define WKAL_TITLE_ID "WKAL00001"
 
 /* Process identity — used to kill stale installer instances on startup */

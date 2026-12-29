@@ -56,6 +56,7 @@ print-version:
 
 test:
 	$(PYTHON) tools/test_modular_build.py
+	node tools/test_preflight.js
 	node tools/test_elfldr_check.js
 	node tools/test_autoload_payload.js
 	node tools/test_installer.js

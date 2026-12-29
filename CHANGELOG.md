@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.9.5] - 2026-12-29
+
+### Fixed
+* Remove the browser-level HTTP/Fetch ELF-loader probe, which remained inconclusive on the tested PS5 WebKit environment even after a full power-off.
+* Restore the normal modular runtime startup and rely on the existing native TCP connect preflight in `payloads/autoloader.js`, which runs before the kernel exploit dispatch.
+* Preserve fail-safe behavior: an active loader skips the exploit; an inconclusive native socket/privilege check stops the queue instead of blindly retrying.
+* Leave exploit, ROP, ELF-loader, and Payload Manager binaries unchanged.
+
 ## [v0.9.4] - 2026-12-29
 
 ### Fixed

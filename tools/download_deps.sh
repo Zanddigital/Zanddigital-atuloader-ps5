@@ -153,7 +153,7 @@ fi
 
 ELFLDR_TAG="${ELFLDR_TAG:-$(git -C "$ELFLDR_SUBMODULE" tag --points-at HEAD --list 'v[0-9]*' --sort=-version:refname 2>/dev/null | head -n 1)}"
 ELFLDR_TAG="${ELFLDR_TAG:-v0.28.1-8e1af35}"
-PAYLOAD_TAG="${PAYLOAD_TAG:-v0.1.9}"
+PAYLOAD_TAG="${PAYLOAD_TAG:-v0.1.9-e026df9}"
 
 download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
 download_release "$PAYLOAD_REPO" "$PAYLOAD_TAG" "$PAYLOAD_DEST"

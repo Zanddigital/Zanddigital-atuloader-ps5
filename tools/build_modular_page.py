@@ -129,7 +129,15 @@ def main():
     # 5. Copy frontend appearance
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "style.css"), os.path.join(output_dir, "style.css"))
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "app.js"), os.path.join(output_dir, "app.js"))
-    shutil.copy2(os.path.join(repo_root, "frontend", "preflight.js"), os.path.join(output_dir, "preflight.js"))
+    preflight_path = os.path.join(repo_root, "frontend", "preflight.js")
+    with open(preflight_path, "r", encoding="utf-8") as f:
+        preflight = f.read()
+    preflight = preflight.replace("[[VERSION_PLACEHOLDER]]", version)
+    preflight = preflight.replace("[[BUILD_TIME_PLACEHOLDER]]", build_time)
+    preflight = preflight.replace("[[ELFLDR_FILENAME]]", args.elfldr_name)
+    preflight = preflight.replace("[[PAYLOAD_ELF_FILENAME]]", args.payload_name)
+    with open(os.path.join(output_dir, "preflight.js"), "w", encoding="utf-8") as f:
+        f.write(preflight)
 
     # 6. Generate index.html from template
     template_path = os.path.join(repo_root, "frontend", "autoloader", "index.html")

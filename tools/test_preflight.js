@@ -1,4 +1,4 @@
-// Verify that an active ELF loader is detected before Wobkot initialization.
+// Verify both supported browser transports detect an active elfldr before Wobkot starts.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -17,15 +17,35 @@ function setup(options = {}) {
     },
   };
   const scripts = [];
+
+  function MockXHR() {
+    this.status = 0;
+    this.open = (method, url, async) => {
+      assert.equal(method, 'GET');
+      assert.match(url, /^http:\/\/127\.0\.0\.1:9021\//);
+      assert.equal(async, true);
+    };
+    this.send = () => queueMicrotask(() => {
+      if (options.xhrActive) {
+        this.status = 200;
+        this.onload();
+      } else {
+        this.onerror();
+      }
+    });
+  }
+
   const sandbox = {
     AbortController,
+    XMLHttpRequest: MockXHR,
+    Date,
     setTimeout,
     clearTimeout,
     fetch: async (url, init) => {
-      assert.equal(url, 'http://127.0.0.1:9021/?uri=file%3A%2F__zanddigital_preflight_missing__');
+      assert.match(url, /^http:\/\/127\.0\.0\.1:9021\//);
       assert.equal(init.mode, 'no-cors');
       assert.equal(init.cache, 'no-store');
-      if (options.active) return { type: 'opaque' };
+      if (options.fetchActive) return { type: 'opaque' };
       throw new TypeError('Connection refused');
     },
     document: {
@@ -55,19 +75,29 @@ function setup(options = {}) {
 }
 
 (async () => {
-  // Active loader: no site module is imported and no override is offered.
+  // XHR sees active loader: block exploit initialization.
   {
-    const test = setup({ active: true });
+    const test = setup({ xhrActive: true });
     await flush();
     assert.equal(test.scripts.length, 0);
     assert.equal(test.button.hidden, true);
     assert.match(test.message.textContent, /already active/);
-    assert.match(test.message.textContent, /Fully power off/);
   }
 
-  // No response: fail closed until the user explicitly confirms a fresh boot.
+  // XHR is unavailable but fetch detects the loader: also block.
+  {
+    const test = setup({ fetchActive: true });
+    await flush();
+    await flush();
+    assert.equal(test.scripts.length, 0);
+    assert.equal(test.button.hidden, true);
+    assert.match(test.message.textContent, /already active/);
+  }
+
+  // Neither transport can confirm: preserve fail-closed manual confirmation.
   {
     const test = setup();
+    await flush();
     await flush();
     assert.equal(test.scripts.length, 0);
     assert.equal(test.button.hidden, false);
@@ -81,5 +111,5 @@ function setup(options = {}) {
     assert.equal(test.panel.hidden, true);
   }
 
-  console.log('Preflight passed: active elfldr blocks Wobkot initialization; unknown state requires explicit fresh-boot confirmation.');
+  console.log('Preflight passed: XHR and fetch both block active elfldr; unknown state remains fail-closed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

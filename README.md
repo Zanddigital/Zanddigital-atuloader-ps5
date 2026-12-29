@@ -13,6 +13,17 @@
 - پروژه مرجع: [itsPLK/ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader)
 - مجوز پروژه مرجع: GPL-3.0
 
+## دانلود نسخه آزمایشی 0.9.3
+
+> این فایل‌ها خروجی موفق GitHub Actions از شاخه `fix/zanddigital-atuloader-branding` هستند؛ هنوز Release رسمی و تگ انتشار `v0.9.3` ساخته نشده است. پیش از انتشار نهایی، تست سخت‌افزاری روی کنسول واقعی لازم است.
+
+- [دانلود بسته ELF / Linux](https://api.github.com/repos/Zanddigital/Zanddigital-atuloader-ps5/actions/artifacts/18135918077/zip)
+- [دانلود بسته Windows EXE](https://api.github.com/repos/Zanddigital/Zanddigital-atuloader-ps5/actions/artifacts/18134873471/zip)
+- [مشاهده اجرای Build و همه فایل‌ها در GitHub Actions](https://github.com/Zanddigital/Zanddigital-atuloader-ps5/actions/runs/52499628726)
+
+**وضعیت ساخت:** هر دو Job مربوط به Linux و Windows موفق شده‌اند و تست‌های خودکار پروژه نیز در Job لینوکس با موفقیت اجرا شده‌اند.  
+**اعتبار لینک Artifactها:** تا 2027-01-05 (UTC).
+
 ## اصول توسعه
 
 1. منطق exploit، زنجیره اجرا، نصب‌کننده ELF و فایل‌های اجرایی بدون بررسی و تست تغییر نمی‌کنند.

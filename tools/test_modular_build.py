@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory() as temporary:
     require(present("vendor/wobkot/src/kernel.js"), "deferred Wobkot kernel was not staged")
     require(not present("vendor/wobkot/host.py"), "upstream Wobkot host was staged")
     require(not present("vendor/wobkot/src/ps4/impl.js"), "unused PS4 runtime was staged")
+    require(present("preflight.js"), "early ELF-loader preflight was not staged")
     require(present("payloads/autoloader.js"), "selection orchestrator was not staged")
     require(present("payloads/relapse.js"), "Wobkot Relapse wrapper was not staged")
     require(present("payloads/autoload.js"), "final ELF handoff was not staged")
@@ -60,15 +61,17 @@ with tempfile.TemporaryDirectory() as temporary:
 
     with open(os.path.join(output, "index.html"), encoding="utf-8") as stream:
         html = stream.read()
-    order = [
-        html.find("src/wobkot_bootstrap.js"),
-        html.find("vendor/wobkot/src/misc.js"),
-        html.find("vendor/wobkot/src/ps5/impl.js"),
-        html.find("vendor/wobkot/src/userland.js"),
-        html.find("src/wobkot_adapter.js"),
-        html.find('name: "autoloader.js"'),
+    require('src="./preflight.js"' in html, "modular index must run preflight first")
+    require("src/wobkot_bootstrap.js" not in html, "Wobkot must not load before preflight")
+    with open(os.path.join(output, "preflight.js"), encoding="utf-8") as stream:
+        preflight = stream.read()
+    required = [
+        "127.0.0.1:9021",
+        "mode: 'no-cors'",
+        "await loadScript('./src/wobkot_bootstrap.js', false)",
+        "await loadScript('./src/site.js', true)",
     ]
-    require(all(position >= 0 for position in order), "modular index is missing Wobkot or orchestrator")
-    require(order == sorted(order), "Wobkot scripts or first payload are out of order")
+    require(all(item in preflight for item in required),
+            "preflight must probe elfldr before dynamically loading Wobkot")
 
 print("Modular Wobkot staging passed")

@@ -6,7 +6,7 @@ if [ "$#" -ne 0 ]; then
     echo "Usage: BUILD_TYPE=stable|dev|pre-release CUSTOM_VERSION=<suffix> ./build_release.sh" >&2
     exit 1
 fi
-BUILD_VERSION="$(python3 tools/gen_version.py --print)"
+BUILD_VERSION="${BUILD_VERSION:-$(python3 tools/gen_version.py --print)}"
 if [ -z "$BUILD_VERSION" ]; then
     echo "Error: Could not compute version" >&2
     exit 1

@@ -60,6 +60,8 @@ jobs:
           fi
 
       - name: Build WebKit Autoloader Installer & Host Script
+        env:
+          BUILD_VERSION: ${{ steps.version.outputs.full_version }}
         run: |
           chmod +x build_release.sh
           ./build_release.sh

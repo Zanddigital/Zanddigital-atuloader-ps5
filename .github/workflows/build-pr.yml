@@ -38,6 +38,8 @@ jobs:
         run: echo "full_version=$(python3 tools/gen_version.py --print)" >> "$GITHUB_OUTPUT"
 
       - name: Build installer and PC host
+        env:
+          BUILD_VERSION: ${{ steps.version.outputs.full_version }}
         run: |
           chmod +x build_release.sh
           ./build_release.sh

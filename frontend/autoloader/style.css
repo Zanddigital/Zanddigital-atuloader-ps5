@@ -278,3 +278,20 @@ body {
   #footer #zandSocials { gap:3px 12px; }
   #loader { padding-bottom: 6.5rem; box-sizing:border-box; }
 }
+
+
+/* Safe preflight is shown before any WebKit exploit scripts load. */
+#preflight-panel {
+  position: relative; z-index: 30; width: min(88%, 760px);
+  margin: 18vh auto 0; padding: 2rem; background: #080f1e;
+  border: 1px solid #2563eb; border-radius: 14px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45); text-align: center;
+}
+#preflight-panel h2 { margin-bottom: 1rem; color: #7dd3fc; font-size: 1.6rem; }
+#preflight-panel p { color: #cbd5e1; font-size: 1.05rem; line-height: 1.7; }
+#preflight-continue {
+  margin-top: 1.5rem; padding: .8rem 1.4rem; border: 0;
+  border-radius: 8px; background: #2563eb; color: #fff;
+  font-size: 1rem; font-weight: 700;
+}
+#preflight-continue[hidden] { display: none !important; }

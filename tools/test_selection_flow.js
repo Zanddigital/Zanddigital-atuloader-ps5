@@ -107,7 +107,7 @@ function loadPointer(options) {
         if (options.probeTimeout) {
           return new Promise((_resolve, reject) => {
             if (fetchOptions.signal)
-              fetchOptions.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+              fetchOptions.signal.addEventListener('abort', () => { const error = new Error('Aborted'); error.name = 'AbortError'; reject(error); });
           });
         }
         throw new TypeError('Connection refused');

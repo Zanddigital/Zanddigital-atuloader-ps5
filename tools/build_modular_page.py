@@ -4,6 +4,7 @@
 Stages the modular frontend files into an output directory so they can be
 served normally via HTTP or cached individually via AppCache:
   - index.html (lightweight entry page from frontend/autoloader/index.html)
+  - preflight.js (early ELF-loader state check before Wobkot initialization)
   - style.css, app.js
   - src/ (runtime scripts from remote-loader)
   - vendor/wobkot/ (Wobkot firmware implementation and deferred kernel scripts)

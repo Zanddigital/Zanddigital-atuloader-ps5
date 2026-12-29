@@ -76,7 +76,7 @@ function setup(options = {}) {
     test.button.handler();
     await flush();
     assert.deepEqual(test.scripts, [
-      { src: './src/site.js', type: 'module', async: false },
+      { src: './src/site.js', type: 'module', async: true },
     ]);
     assert.equal(test.panel.hidden, true);
   }

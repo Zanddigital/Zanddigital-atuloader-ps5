@@ -66,9 +66,14 @@ with tempfile.TemporaryDirectory() as temporary:
         html.find("vendor/wobkot/src/ps5/impl.js"),
         html.find("vendor/wobkot/src/userland.js"),
         html.find("src/wobkot_adapter.js"),
-        html.find('name: "autoloader.js"'),
+        html.find('src="./app.js"'),
+        html.find('type="module" src="./src/site.js"'),
     ]
-    require(all(position >= 0 for position in order), "modular index is missing Wobkot or orchestrator")
-    require(order == sorted(order), "Wobkot scripts or first payload are out of order")
+    require(all(position >= 0 for position in order), "modular index is missing runtime scripts")
+    require(order == sorted(order), "Wobkot site module must follow runtime definitions and presentation setup")
+    require("preflight-panel" not in html and "preflight.js" not in html,
+            "obsolete browser-level preflight must not be included")
+    require(not present("preflight.js"), "obsolete browser-level preflight was staged")
+
 
 print("Modular Wobkot staging passed")

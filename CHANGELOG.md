@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+## [v0.9.5] - 2026-12-29
+
+### Fixed
+* Remove the browser-level HTTP/Fetch ELF-loader probe, which remained inconclusive on the tested PS5 WebKit environment even after a full power-off.
+* Restore the normal modular runtime startup and rely on the existing native TCP connect preflight in `payloads/autoloader.js`, which runs before the kernel exploit dispatch.
+* Preserve fail-safe behavior: an active loader skips the exploit; an inconclusive native socket/privilege check stops the queue instead of blindly retrying.
+* Leave exploit, ROP, ELF-loader, and Payload Manager binaries unchanged.
+
+## [v0.9.4] - 2026-12-29
+
+### Fixed
+* Improve early ELF-loader detection by trying XMLHttpRequest first and falling back to Fetch, accommodating WebKit builds where one loopback transport is unavailable.
+* Add a cache-busting query to the harmless missing-file probe so stale browser cache entries cannot affect the result.
+* Preserve fail-closed behavior: if neither transport can confirm the loader state, explicit fresh-boot confirmation is still required.
+* Keep the probe harmless: elfldr returns its HTTP response before the deliberately missing file lookup fails, before any payload can be spawned.
+
+## [v0.9.3] - 2026-12-29
+
+### Fixed
+* Add a lightweight ELF-loader preflight before Wobkot initialization, preventing a second exploit attempt when port 9021 is already active.
+* Require explicit fresh-boot confirmation when the preflight result is inconclusive.
+* Fail closed in the payload orchestrator when ELF-loader or process-privilege checks fail unexpectedly.
+* Bundle the same guarded modular page into the native ELF installer and Windows EXE host build.
+
+
+## [v0.9.2] - 2026-12-29
+
+### Dependencies
+* Pin the bundled `ps5-unified-autoloader` release to **v0.1.9**, which embeds **PS5 Payload Manager v0.6.7** (rebuilt with the latest SDK).
+
+### Branding
+* Rename the installed home-screen application to **ZANDDIGITAL Atuloader**.
+
 ## [v0.9.0] - 2026-12-07
 
 ### Dependencies

@@ -17,8 +17,8 @@
 
 > این فایل‌ها خروجی موفق GitHub Actions از شاخه `fix/zanddigital-atuloader-branding` هستند؛ هنوز Release رسمی و تگ انتشار `v0.9.3` ساخته نشده است. پیش از انتشار نهایی، تست سخت‌افزاری روی کنسول واقعی لازم است.
 
-- [دانلود بسته ELF / Linux](https://api.github.com/repos/Zanddigital/Zanddigital-atuloader-ps5/actions/artifacts/18135918077/zip)
-- [دانلود بسته Windows EXE](https://api.github.com/repos/Zanddigital/Zanddigital-atuloader-ps5/actions/artifacts/18134873471/zip)
+- [دریافت بسته ELF از بخش Artifacts در GitHub Actions](https://github.com/Zanddigital/Zanddigital-atuloader-ps5/actions/runs/52499628726) — پس از ورود به GitHub، در بخش Artifacts بسته `zand-autoloader-linux` را دانلود کنید. فایل نصب‌شونده داخل ZIP با نام `zand-digital-autoloader-installer_v0.9.3-dev-20261229101938.elf` است.
+- [دریافت بسته Windows EXE از بخش Artifacts در GitHub Actions](https://github.com/Zanddigital/Zanddigital-atuloader-ps5/actions/runs/52499628726) — بسته `zand-autoloader-windows` را از بخش Artifacts دانلود کنید.
 - [مشاهده اجرای Build و همه فایل‌ها در GitHub Actions](https://github.com/Zanddigital/Zanddigital-atuloader-ps5/actions/runs/52499628726)
 
 **وضعیت ساخت:** هر دو Job مربوط به Linux و Windows موفق شده‌اند و تست‌های خودکار پروژه نیز در Job لینوکس با موفقیت اجرا شده‌اند.  

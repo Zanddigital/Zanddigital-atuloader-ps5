@@ -44,7 +44,6 @@ with tempfile.TemporaryDirectory() as temporary:
     require(present("vendor/wobkot/src/kernel.js"), "deferred Wobkot kernel was not staged")
     require(not present("vendor/wobkot/host.py"), "upstream Wobkot host was staged")
     require(not present("vendor/wobkot/src/ps4/impl.js"), "unused PS4 runtime was staged")
-    require(present("preflight.js"), "early ELF-loader preflight was not staged")
     require(present("payloads/autoloader.js"), "selection orchestrator was not staged")
     require(present("payloads/relapse.js"), "Wobkot Relapse wrapper was not staged")
     require(present("payloads/autoload.js"), "final ELF handoff was not staged")
@@ -68,26 +67,13 @@ with tempfile.TemporaryDirectory() as temporary:
         html.find("vendor/wobkot/src/userland.js"),
         html.find("src/wobkot_adapter.js"),
         html.find('src="./app.js"'),
-        html.find('src="./preflight.js"'),
+        html.find('type="module" src="./src/site.js"'),
     ]
-    require(all(position >= 0 for position in order), "modular index is missing runtime or preflight scripts")
-    require(order == sorted(order), "preflight must follow runtime definitions and presentation setup")
-    require('type="module" src="./src/site.js"' not in html,
-            "Wobkot site module must not start before preflight")
-    with open(os.path.join(output, "preflight.js"), encoding="utf-8") as stream:
-        preflight = stream.read()
-    required = [
-        "127.0.0.1:9021",
-        "mode: 'no-cors'",
-        "script.src = './src/site.js'",
-        "script.type = 'module'",
-    ]
-    require(all(item in preflight for item in required),
-            "preflight must probe elfldr before importing the Wobkot site module")
-    require("[[VERSION_PLACEHOLDER]]" not in preflight,
-            "unexpanded preflight placeholders remain")
-    require("[[PAYLOAD_ELF_FILENAME]]" not in preflight,
-            "payload filename was not substituted")
+    require(all(position >= 0 for position in order), "modular index is missing runtime scripts")
+    require(order == sorted(order), "Wobkot site module must follow runtime definitions and presentation setup")
+    require("preflight-panel" not in html and "preflight.js" not in html,
+            "obsolete browser-level preflight must not be included")
+    require(not present("preflight.js"), "obsolete browser-level preflight was staged")
 
 
 print("Modular Wobkot staging passed")

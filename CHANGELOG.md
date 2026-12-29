@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+* Add a lightweight ELF-loader preflight before Wobkot initialization, preventing a second exploit attempt when port 9021 is already active.
+* Require explicit fresh-boot confirmation when the preflight result is inconclusive.
+* Fail closed in the payload orchestrator when ELF-loader or process-privilege checks fail unexpectedly.
+* Bundle the same guarded modular page into the native ELF installer and Windows EXE host build.
+
 ## [v0.9.2] - 2026-12-29
 
 ### Dependencies

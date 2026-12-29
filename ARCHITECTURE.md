@@ -15,14 +15,13 @@ modular page, without an iframe or generated-code patches.
 `tools/build_modular_page.py` stages the modular frontend directory (`index.html`,
 `preflight.js`, `style.css`, `app.js`, `src/`, `vendor/wobkot/`, `offsets/`, `shared/`,
 `payloads/`, and the payload ELF).
-The entry page (`index.html`) runs the small `preflight.js` check before it loads any
-Wobkot scripts. The check probes loopback TCP port 9021 through elfldr's harmless HTTP
-GET handler. A responding loader blocks the second exploit attempt; an inconclusive
-probe requires an explicit confirmation after a full power-off/restart. Only then are
-Wobkot scripts loaded. The remaining scripts, firmware data, and binary payloads are
-pre-cached individually via HTML5 AppCache (`cache.appcache`). This avoids reinitializing
-the memory-intensive WebKit exploit when an ELF loader is already active; it cannot
-eliminate unrelated WebKit OOMs or exploit instability on a fresh run.
+The entry page (`index.html`) loads the Wobkot support scripts but does not initialize
+the exploit immediately. The small `preflight.js` check probes loopback TCP port 9021
+through elfldr's HTTP GET handler before importing `src/site.js`, the module that calls
+`wobkot.initialize()`. A responding loader blocks a second exploit attempt; an inconclusive
+probe requires explicit confirmation after a full power-off/restart. This avoids repeating
+the memory-intensive WebKit/ROP initialization when an ELF loader is already active; it
+cannot eliminate unrelated WebKit OOMs or exploit instability on a fresh run.
 
 The lightweight page preflight runs before Wobkot initialization. The later
 `payloads/autoloader.js` check is a second line of defense and now fails closed if it

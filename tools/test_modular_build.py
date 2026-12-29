@@ -73,5 +73,9 @@ with tempfile.TemporaryDirectory() as temporary:
     ]
     require(all(item in preflight for item in required),
             "preflight must probe elfldr before dynamically loading Wobkot")
+    require("version: 'test'" in preflight, "preflight version placeholder was not substituted")
+    require("buildTime: 'test'" in preflight, "preflight build-time placeholder was not substituted")
+    require("[[VERSION_PLACEHOLDER]]" not in preflight, "unexpanded preflight placeholders remain")
+    require("[[PAYLOAD_ELF_FILENAME]]" not in preflight, "payload filename was not substituted")
 
 print("Modular Wobkot staging passed")

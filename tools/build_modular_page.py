@@ -4,6 +4,7 @@
 Stages the modular frontend files into an output directory so they can be
 served normally via HTTP or cached individually via AppCache:
   - index.html (lightweight entry page from frontend/autoloader/index.html)
+  - preflight.js (early ELF-loader state check before Wobkot initialization)
   - style.css, app.js
   - src/ (runtime scripts from remote-loader)
   - vendor/wobkot/ (Wobkot firmware implementation and deferred kernel scripts)
@@ -129,6 +130,15 @@ def main():
     # 5. Copy frontend appearance
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "style.css"), os.path.join(output_dir, "style.css"))
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "app.js"), os.path.join(output_dir, "app.js"))
+    preflight_path = os.path.join(repo_root, "frontend", "preflight.js")
+    with open(preflight_path, "r", encoding="utf-8") as f:
+        preflight = f.read()
+    preflight = preflight.replace("[[VERSION_PLACEHOLDER]]", version)
+    preflight = preflight.replace("[[BUILD_TIME_PLACEHOLDER]]", build_time)
+    preflight = preflight.replace("[[ELFLDR_FILENAME]]", args.elfldr_name)
+    preflight = preflight.replace("[[PAYLOAD_ELF_FILENAME]]", args.payload_name)
+    with open(os.path.join(output_dir, "preflight.js"), "w", encoding="utf-8") as f:
+        f.write(preflight)
 
     # 6. Generate index.html from template
     template_path = os.path.join(repo_root, "frontend", "autoloader", "index.html")

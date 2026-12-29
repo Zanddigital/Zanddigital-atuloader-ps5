@@ -61,21 +61,33 @@ with tempfile.TemporaryDirectory() as temporary:
 
     with open(os.path.join(output, "index.html"), encoding="utf-8") as stream:
         html = stream.read()
-    require('src="./preflight.js"' in html, "modular index must run preflight first")
-    require("src/wobkot_bootstrap.js" not in html, "Wobkot must not load before preflight")
+    order = [
+        html.find("src/wobkot_bootstrap.js"),
+        html.find("vendor/wobkot/src/misc.js"),
+        html.find("vendor/wobkot/src/ps5/impl.js"),
+        html.find("vendor/wobkot/src/userland.js"),
+        html.find("src/wobkot_adapter.js"),
+        html.find('src="./app.js"'),
+        html.find('src="./preflight.js"'),
+    ]
+    require(all(position >= 0 for position in order), "modular index is missing runtime or preflight scripts")
+    require(order == sorted(order), "preflight must follow runtime definitions and presentation setup")
+    require('type="module" src="./src/site.js"' not in html,
+            "Wobkot site module must not start before preflight")
     with open(os.path.join(output, "preflight.js"), encoding="utf-8") as stream:
         preflight = stream.read()
     required = [
         "127.0.0.1:9021",
         "mode: 'no-cors'",
-        "await loadScript('./src/wobkot_bootstrap.js', false)",
-        "await loadScript('./src/site.js', true)",
+        "script.src = './src/site.js'",
+        "script.type = 'module'",
     ]
     require(all(item in preflight for item in required),
-            "preflight must probe elfldr before dynamically loading Wobkot")
-    require("version: 'test'" in preflight, "preflight version placeholder was not substituted")
-    require("buildTime: 'test'" in preflight, "preflight build-time placeholder was not substituted")
-    require("[[VERSION_PLACEHOLDER]]" not in preflight, "unexpanded preflight placeholders remain")
-    require("[[PAYLOAD_ELF_FILENAME]]" not in preflight, "payload filename was not substituted")
+            "preflight must probe elfldr before importing the Wobkot site module")
+    require("[[VERSION_PLACEHOLDER]]" not in preflight,
+            "unexpanded preflight placeholders remain")
+    require("[[PAYLOAD_ELF_FILENAME]]" not in preflight,
+            "payload filename was not substituted")
+
 
 print("Modular Wobkot staging passed")

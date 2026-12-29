@@ -176,24 +176,34 @@ function testSelectExploit() {
     const logs = [];
     const memory = new Map();
     let next = 0x20000000;
+    let stopReason = null;
     function pointer(low) {
       return { low: low >>> 0, hi: 0, add32(n) { return pointer(this.low + n); } };
     }
     return {
-      executed,
-      logs,
-      args: ['custom.elf'],
+      executed, logs, args: ['custom.elf'],
+      stopReason: () => stopReason,
+      stopQueue: reason => { stopReason = reason; },
       log: async (msg, type) => { logs.push({ msg, type }); },
       p: {
         malloc: size => { const p = pointer(next); next += size; return p; },
         write1: (p, v) => { memory.set(p.low, v); },
       },
       chain: {
-        syscall: async (nr, ...args) => {
-          if (nr === 0x61) return pointer(10); // socket fd 10
-          if (nr === 0x62) return pointer(options.elfldrRunning ? 0 : -1); // connect 9021
-          if (nr === 6) return pointer(0); // close
-          if (nr === 24) return pointer(options.jailbroken ? 0 : 1000); // getuid
+        syscall: async (nr) => {
+          if (nr === 0x61) return pointer(options.socketFails ? -1 : 10);
+          if (nr === 0x62) {
+            if (options.connectThrows) throw new Error('connect failed');
+            return pointer(options.elfldrRunning ? 0 : -1);
+          }
+          if (nr === 6) {
+            if (options.closeThrows) throw new Error('close failed');
+            return pointer(options.closeFails ? -1 : 0);
+          }
+          if (nr === 24) {
+            if (options.getuidThrows) throw new Error('getuid failed');
+            return pointer(options.jailbroken ? 0 : 1000);
+          }
           throw new Error('Unexpected syscall: ' + nr);
         },
       },
@@ -220,6 +230,22 @@ function testSelectExploit() {
     if (typeof run === 'function') await run(api);
     assert.equal(api.executed.length, 0, 'Must not execute any sub-payload if already jailbroken');
     assert(api.logs.some(l => l.msg.includes('Process is already jailbroken')));
+  }
+
+  // Unknown ELF-loader or privilege state must stop rather than dispatch a second exploit.
+  for (const options of [
+    { socketFails: true },
+    { connectThrows: true },
+    { closeThrows: true },
+    { closeFails: true },
+    { getuidThrows: true },
+  ]) {
+    const api = makeMockApi(options);
+    const run = await runner(api);
+    if (typeof run === 'function') await run(api);
+    assert.equal(api.executed.length, 0, 'Unknown session state must never dispatch Relapse');
+    assert(api.stopReason(), 'Unknown session state must stop the queue');
+    assert(api.logs.some(l => l.msg.includes('state is unknown')));
   }
 
   // Flow C: Neither -> executes Relapse, then autoload.js.

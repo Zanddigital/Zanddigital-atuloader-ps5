@@ -20,6 +20,7 @@ function failed(val) {
 
 async function isElfldrRunning(api) {
   let fd = -1;
+  let result = null;
   try {
     const addr = api.p.malloc(16, 1);
     for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);
@@ -27,18 +28,24 @@ async function isElfldrRunning(api) {
     [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));
 
     const socket = await api.chain.syscall(NR.SOCKET, 2, 1, 0);
-    if (failed(socket)) return false;
+    if (failed(socket)) return null;
     fd = socket.low | 0;
 
     const connected = await api.chain.syscall(NR.CONNECT, fd, addr, 16);
-    return (connected.low | 0) === 0;
+    result = (connected.low | 0) === 0;
   } catch {
-    return false;
+    result = null;
   } finally {
     if (fd >= 0) {
-      try { await api.chain.syscall(NR.CLOSE, fd); } catch {}
+      try {
+        const closed = await api.chain.syscall(NR.CLOSE, fd);
+        if (failed(closed)) result = null;
+      } catch {
+        result = null;
+      }
     }
   }
+  return result;
 }
 
 async function isJailbroken(api) {
@@ -46,7 +53,7 @@ async function isJailbroken(api) {
     const uid = await api.chain.syscall(NR.GETUID);
     return (uid.low | 0) === 0;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -74,19 +81,29 @@ async function fetchText(primary, fallback) {
 return async function (api) {
   await api.log("[*] WebKit Autoloader initialized", "info");
 
-  // Step 1: Check if ELF loader is already running
+  // Step 1: Check if ELF loader is already running.
   const elfldrActive = await isElfldrRunning(api);
-  if (elfldrActive) {
+  if (elfldrActive === true) {
     await api.log("[+] ELF loader is already active on 127.0.0.1:9021. Skipping kernel exploit and autoload.", "success");
+    return;
+  }
+  if (elfldrActive === null) {
+    api.stopQueue("could not safely determine whether ELF loader is already active");
+    await api.log("[!] ELF loader state is unknown. Stopping rather than risking a second exploit.", "warn");
     return;
   }
 
   await api.log("[*] No active ELF loader on 9021.", "info");
 
-  // Step 2: Check if already jailbroken
+  // Step 2: Check if the current process is already jailbroken.
   const jb = await isJailbroken(api);
-  if (jb) {
+  if (jb === true) {
     await api.log("[+] Process is already jailbroken (uid 0). Skipping kernel exploit and autoload.", "success");
+    return;
+  }
+  if (jb === null) {
+    api.stopQueue("could not safely determine current process privileges");
+    await api.log("[!] Process privilege state is unknown. Stopping rather than retrying the exploit.", "warn");
     return;
   }
 

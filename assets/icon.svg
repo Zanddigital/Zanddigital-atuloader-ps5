@@ -5,8 +5,10 @@
  <filter id="glow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="21" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <g filter="url(#glow)" stroke="url(#blue)" stroke-width="31" stroke-linejoin="round">
- <path d="M54 152H570L486 284H258L666 735H174L270 603H426L54 188Z" fill="url(#chrome)"/>
- <path d="M594 152H829Q994 152 994 320V565Q994 735 829 735H565L678 603H810Q858 603 858 552V332Q858 284 810 284H486Z" fill="url(#chrome)"/>
+ <path d="M54 110H570L486 242H258L666 693H174L270 561H426L54 146Z" fill="url(#chrome)"/>
+ <path d="M594 110H829Q994 110 994 278V523Q994 693 829 693H565L678 561H810Q858 561 858 510V290Q858 242 810 242H486Z" fill="url(#chrome)"/>
 </g>
-<path d="M102 872H922" stroke="#0a78ff" stroke-width="12" filter="url(#glow)"/>
+<text x="512" y="815" text-anchor="middle" font-family="Arial,sans-serif" font-size="112" font-style="italic" font-weight="900" fill="#f8fbff" stroke="none">GAME TEACH</text>
+<path d="M102 855H922" stroke="#0a78ff" stroke-width="12" filter="url(#glow)"/>
+<text x="512" y="948" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="7" fill="#dbeafe" stroke="none">PS5  •  XBOX  •  PC</text>
 </svg>

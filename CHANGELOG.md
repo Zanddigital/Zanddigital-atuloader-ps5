@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.9.9] - 2026-12-30
+
+### Runtime
+* Remove the added fresh-boot confirmation overlay and restore static `src/site.js` module loading, matching the upstream v0.9.0 entry flow.
+* Keep the upstream static parser order for bootstrap, Wobkot core scripts, adapter, and app.js.
+* Keep the payload, exploit, ROP, ELF-loader, and Payload Manager binaries unchanged.
+* Diagnostic comparison build only; this does not claim a confirmed fix for WebKit out-of-memory errors.
+
+### Validation
+* Automated CI and PS5 hardware validation pending.
+
 ## [v0.9.8] - 2026-12-30
 
 ### Branding

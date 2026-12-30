@@ -315,3 +315,37 @@ function testSelectExploit() {
   console.log('Selection flow passed: Wobkot Relapse dispatch, ' +
     'orchestrator-first/autoload-last execution, and one modular index page.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+
+// 9. Early fresh-boot gate: no external runtime script is present in the
+// initial HTML; all Wobkot/app scripts are injected only after explicit click.
+{
+  const html = fs.readFileSync('frontend/autoloader/index.html', 'utf8');
+  const body = html.match(/<body>([\\s\\S]*?)<\\/body>/i);
+  assert(body, 'autoloader body must exist');
+  const source = body[1];
+  assert.match(source, /id="preflight-panel"/, 'fresh-boot warning panel is required');
+  assert.match(source, /fully powered off and restarted/, 'warning must require a full power cycle');
+  assert.match(source, /no exploit or loader has been run during this boot session/,
+    'warning must explain fresh-boot condition');
+  assert.match(source, /Continue \\(fresh boot only\\)/, 'confirmation must be explicit');
+  assert.doesNotMatch(source, /<script\\s+[^>]*src=/i,
+    'no external runtime script may execute before confirmation');
+  const gate = source.indexOf('button.addEventListener("click"');
+  assert(gate >= 0, 'runtime loading must be attached to the confirmation button');
+  const runtime = [
+    './src/wobkot_bootstrap.js', './vendor/wobkot/src/misc.js',
+    './vendor/wobkot/src/ps5/impl.js', './vendor/wobkot/src/userland.js',
+    './src/wobkot_adapter.js', './app.js', './src/site.js'
+  ];
+  let previous = gate;
+  for (const path of runtime) {
+    const at = source.indexOf('"' + path + '"', gate);
+    assert(at > previous, path + ' must load in order after confirmation');
+    previous = at;
+  }
+  assert.match(source, /await loadScript\\(scripts\\[i\\]\\[0\\], scripts\\[i\\]\\[1\\]\\)/,
+    'runtime scripts must load sequentially');
+  assert.match(source, /if \\(started\\) return/, 'confirmation must be one-shot');
+  console.log('Fresh-boot preflight gate passed: runtime deferred until explicit confirmation.');
+}

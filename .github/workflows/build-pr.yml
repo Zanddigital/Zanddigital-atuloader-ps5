@@ -1,6 +1,8 @@
 name: Validate ZAND Autoloader Build
 
 on:
+  push:
+    branches: [fix/v0.9.6-early-fresh-boot-guard]
   pull_request:
     branches: [main]
 

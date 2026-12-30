@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.9.6] - 2026-12-30
+
+### Fixed
+* Restore the explicit fresh-boot confirmation before loading any Wobkot/WebKit runtime script.
+* Defer runtime script loading until the user confirms that the PS5 was fully powered off and restarted and that no exploit or loader has run in the current boot.
+* Load runtime scripts sequentially after confirmation to preserve their dependency order.
+* Retain the native TCP and process-privilege checks in the autoloader as a second safety layer.
+* Add regression coverage for the preflight gate and modular page staging.
+
+### Validation
+* Automated CI and real-console validation are pending; this entry documents the intended v0.9.6 change, not a completed release.
+
 ## [v0.9.5] - 2026-12-29
 
 ### Fixed

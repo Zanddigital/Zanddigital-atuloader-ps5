@@ -317,18 +317,17 @@ function testSelectExploit() {
 })().catch(error => { console.error(error); process.exitCode = 1; });
 
 
-// 9. Fresh-boot gate preserves the upstream v0.9.0 static core-script order.
-// Only the site runner module is injected after the user's explicit confirmation.
+// 9. Upstream v0.9.0 entry flow: static core scripts and static site module.
+// The experimental fresh-boot overlay is intentionally absent in this diagnostic build.
 {
   const html = fs.readFileSync('frontend/autoloader/index.html', 'utf8');
-  const body = html.match(/<body>([\s\S]*?)<\/body>/i);
+  const body = html.match(/<body>([\\s\\S]*?)<\\/body>/i);
   assert(body, 'autoloader body must exist');
   const source = body[1];
-  assert.match(source, /id="preflight-panel"/, 'fresh-boot warning panel is required');
-  assert.match(source, /fully powered off and restarted/, 'warning must require a full power cycle');
-  assert.match(source, /no exploit or loader has been run during this boot session/,
-    'warning must explain fresh-boot condition');
-  assert.match(source, /Continue \(fresh boot only\)/, 'confirmation must be explicit');
+  assert.doesNotMatch(source, /id="preflight-panel"/,
+    'upstream entry flow must not include the experimental fresh-boot overlay');
+  assert.doesNotMatch(source, /preflight-continue|Continue \\(fresh boot only\\)/,
+    'upstream entry flow must not include the confirmation button');
 
   const core = [
     './src/wobkot_bootstrap.js', './vendor/wobkot/src/misc.js',
@@ -342,12 +341,10 @@ function testSelectExploit() {
     previous = at;
   }
 
-  const gate = source.indexOf('button.addEventListener("click"');
-  const runner = source.indexOf('script.src = "./src/site.js"');
-  assert(gate > previous, 'confirmation gate must follow the static core runtime');
-  assert(runner > gate, 'site runner must load only after explicit confirmation');
-  assert.match(source, /if \(started\) return/, 'confirmation must be one-shot');
-  assert.doesNotMatch(source.slice(0, gate), /src="\.\/src\/site\.js"/,
-    'site runner must not start before confirmation');
-  console.log('Fresh-boot gate passed: upstream static core order retained; site runner deferred.');
+  const siteModule = '<script type="module" src="./src/site.js"></script>';
+  const siteAt = source.indexOf(siteModule);
+  assert(siteAt > previous, 'site module must load statically after the core runtime');
+  assert.equal(source.indexOf(siteModule, siteAt + 1), -1,
+    'site module must be included exactly once');
+  console.log('Upstream entry flow passed: static core order and static site module; no confirmation overlay.');
 }

@@ -71,13 +71,10 @@ with tempfile.TemporaryDirectory() as temporary:
     order = [html.find('<script src="' + path + '"></script>') for path in runtime]
     require(all(position >= 0 for position in order), "modular index is missing upstream static runtime scripts")
     require(order == sorted(order), "static runtime scripts are not in upstream dependency order")
-    require('id="preflight-panel"' in html, "fresh-boot confirmation panel is missing")
-    require('button.addEventListener("click"' in html, "runner must be gated by explicit confirmation")
-    require('script.src = "./src/site.js"' in html, "site runner must load only after confirmation")
-    require(html.find('button.addEventListener("click"') < html.find('script.src = "./src/site.js"'),
-            "site runner must be deferred until after confirmation")
-    require("./src/site.js" not in html[:html.find('button.addEventListener("click"')],
-            "site runner must not be referenced before the confirmation gate")
+    require('<script type="module" src="./src/site.js"></script>' in html,
+            "site runner must use upstream static module loading")
+    require('id="preflight-panel"' not in html, "fresh-boot confirmation overlay must not be present")
+    require('preflight-continue' not in html, "fresh-boot confirmation button must not be present")
     require("preflight.js" not in html, "obsolete browser-level preflight must not be included")
     require(not present("preflight.js"), "obsolete browser-level preflight was staged")
 

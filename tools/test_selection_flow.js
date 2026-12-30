@@ -350,4 +350,4 @@ function testSelectExploit() {
   assert.doesNotMatch(source.slice(0, gate), /src="\.\/src\/site\.js"/,
     'site runner must not start before confirmation');
   console.log('Fresh-boot gate passed: upstream static core order retained; site runner deferred.');
-}\n
+}

@@ -321,12 +321,12 @@ function testSelectExploit() {
 // The experimental fresh-boot overlay is intentionally absent in this diagnostic build.
 {
   const html = fs.readFileSync('frontend/autoloader/index.html', 'utf8');
-  const body = html.match(/<body>([\\s\\S]*?)<\\/body>/i);
+  const body = html.match(/<body>([\s\S]*?)<\/body>/i);
   assert(body, 'autoloader body must exist');
   const source = body[1];
   assert.doesNotMatch(source, /id="preflight-panel"/,
     'upstream entry flow must not include the experimental fresh-boot overlay');
-  assert.doesNotMatch(source, /preflight-continue|Continue \\(fresh boot only\\)/,
+  assert.doesNotMatch(source, /preflight-continue|Continue \(fresh boot only\)/,
     'upstream entry flow must not include the confirmation button');
 
   const core = [

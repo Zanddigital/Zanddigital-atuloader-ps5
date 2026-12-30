@@ -73,6 +73,8 @@ with tempfile.TemporaryDirectory() as temporary:
     require(order == sorted(order), "static runtime scripts are not in upstream dependency order")
     require('<script type="module" src="./src/site.js"></script>' in html,
             "site runner must use upstream static module loading")
+    require('<script type="module" src="./src/site.js"></script>' in html,
+            "site runner must use upstream static module loading")
     require('id="preflight-panel"' not in html, "fresh-boot confirmation overlay must not be present")
     require('preflight-continue' not in html, "fresh-boot confirmation button must not be present")
     require("preflight.js" not in html, "obsolete browser-level preflight must not be included")

@@ -2,7 +2,7 @@ name: Validate ZAND Autoloader Build
 
 on:
   push:
-    branches: [fix/v0.9.6-early-fresh-boot-guard, fix/v0.9.7-upstream-load-order, test/v0.9.7-final-check]
+    branches: [fix/v0.9.6-early-fresh-boot-guard, fix/v0.9.7-upstream-load-order, test/v0.9.7-final-check, test/v0.9.8-icon-memory-baseline]
   pull_request:
     branches: [main]
 

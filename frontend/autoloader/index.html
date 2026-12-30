@@ -9,29 +9,81 @@
 </head>
 <body>
   <div id="zand-brand" aria-label="ZAND DIGITAL Autoloader"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M65 135H280L245 190H150L320 378H115L155 323H220L65 150Z"/><path d="M290 135H388Q457 135 457 205V307Q457 378 388 378H278L325 323H380Q400 323 400 302V210Q400 190 380 190H245Z"/></svg><span><b>ZAND DIGITAL</b><small>AUTOLOADER • PS5</small></span></div>
-  <div id="console"></div>
-  <div id="hud">
+
+  <section id="preflight-panel" role="alert" aria-labelledby="preflight-title">
+    <h2 id="preflight-title">Loader safety check</h2>
+    <p>Continue only after the PS5 has been fully powered off and restarted, and only if no exploit or loader has been run during this boot session.</p>
+    <p>If you are unsure whether this is a fresh boot, do not continue. Close this page and fully power off the console first.</p>
+    <button id="preflight-continue" type="button">Continue (fresh boot only)</button>
+    <p id="preflight-status" aria-live="polite"></p>
+  </section>
+
+  <div id="console" hidden></div>
+  <div id="hud" hidden>
     <div id="hud-addr" style="display: none;"></div>
     <div id="hud-fw">FW --</div>
   </div>
 
-  <script src="./src/wobkot_bootstrap.js"></script>
-  <script src="./vendor/wobkot/src/misc.js"></script>
-  <script src="./vendor/wobkot/src/ps5/impl.js"></script>
-  <script src="./vendor/wobkot/src/userland.js"></script>
-  <script src="./src/wobkot_adapter.js"></script>
   <script>
-    window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
-    window.LOADER_CONFIG = { ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]" };
-    window.STANDALONE = {
-      title: "ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])",
-      modular: true,
-      payloads: [
-        { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
-      ]
-    };
+    (function () {
+      "use strict";
+      var started = false;
+      var button = document.getElementById("preflight-continue");
+      var panel = document.getElementById("preflight-panel");
+      var status = document.getElementById("preflight-status");
+      var consoleNode = document.getElementById("console");
+      var hud = document.getElementById("hud");
+
+      function loadScript(src, module) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = src;
+          if (module) script.type = "module";
+          script.onload = resolve;
+          script.onerror = function () { reject(new Error("Failed to load " + src)); };
+          document.body.appendChild(script);
+        });
+      }
+
+      button.addEventListener("click", async function () {
+        if (started) return;
+        started = true;
+        button.disabled = true;
+        status.textContent = "Safety check accepted. Loading runtime…";
+
+        window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
+        window.LOADER_CONFIG = { ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]" };
+        window.STANDALONE = {
+          title: "ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])",
+          modular: true,
+          payloads: [
+            { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
+          ]
+        };
+
+        try {
+          var scripts = [
+            ["./src/wobkot_bootstrap.js", false],
+            ["./vendor/wobkot/src/misc.js", false],
+            ["./vendor/wobkot/src/ps5/impl.js", false],
+            ["./vendor/wobkot/src/userland.js", false],
+            ["./src/wobkot_adapter.js", false],
+            ["./app.js", false],
+            ["./src/site.js", true]
+          ];
+          for (var i = 0; i < scripts.length; i++) {
+            await loadScript(scripts[i][0], scripts[i][1]);
+          }
+          panel.hidden = true;
+          consoleNode.hidden = false;
+          hud.hidden = false;
+        } catch (error) {
+          status.textContent = "Runtime did not start: " + error.message + ". Reload the page only after checking the console state.";
+          button.disabled = true;
+          started = true;
+        }
+      });
+    })();
   </script>
-  <script src="./app.js"></script>
-  <script type="module" src="./src/site.js"></script>
 </body>
 </html>

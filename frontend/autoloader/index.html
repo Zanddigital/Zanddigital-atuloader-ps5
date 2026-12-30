@@ -6,6 +6,15 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])</title>
   <link rel="stylesheet" href="./style.css">
+  <style>
+    #preflight-panel { position:fixed; inset:0; z-index:2000; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; padding:28px; background:rgba(2,8,22,.97); color:#e2e8f0; text-align:center; font-family:Arial,sans-serif; }
+    #preflight-panel[hidden] { display:none; }
+    #preflight-panel h2 { color:#60a5fa; margin:0; }
+    #preflight-panel p { max-width:680px; line-height:1.6; margin:0; }
+    #preflight-continue { padding:13px 24px; border:1px solid #2587ff; border-radius:8px; background:#0754b8; color:white; font-size:16px; font-weight:700; }
+    #preflight-continue:disabled { opacity:.55; }
+    #preflight-status { color:#93c5fd; min-height:1.4em; }
+  </style>
 </head>
 <body>
   <div id="zand-brand" aria-label="ZAND DIGITAL Autoloader"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M65 135H280L245 190H150L320 378H115L155 323H220L65 150Z"/><path d="M290 135H388Q457 135 457 205V307Q457 378 388 378H278L325 323H380Q400 323 400 302V210Q400 190 380 190H245Z"/></svg><span><b>ZAND DIGITAL</b><small>AUTOLOADER • PS5</small></span></div>
@@ -20,10 +29,28 @@
 
   <div id="console" hidden></div>
   <div id="hud" hidden>
-    <div id="hud-addr" style="display: none;"></div>
+    <div id="hud-addr" style="display:none;"></div>
     <div id="hud-fw">FW --</div>
   </div>
 
+  <!-- Keep the upstream v0.9.0 parser-load order for the core runtime. -->
+  <script src="./src/wobkot_bootstrap.js"></script>
+  <script src="./vendor/wobkot/src/misc.js"></script>
+  <script src="./vendor/wobkot/src/ps5/impl.js"></script>
+  <script src="./vendor/wobkot/src/userland.js"></script>
+  <script src="./src/wobkot_adapter.js"></script>
+  <script>
+    window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
+    window.LOADER_CONFIG = { ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]" };
+    window.STANDALONE = {
+      title: "ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])",
+      modular: true,
+      payloads: [
+        { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
+      ]
+    };
+  </script>
+  <script src="./app.js"></script>
   <script>
     (function () {
       "use strict";
@@ -34,54 +61,29 @@
       var consoleNode = document.getElementById("console");
       var hud = document.getElementById("hud");
 
-      function loadScript(src, module) {
-        return new Promise(function (resolve, reject) {
-          var script = document.createElement("script");
-          script.src = src;
-          if (module) script.type = "module";
-          script.onload = resolve;
-          script.onerror = function () { reject(new Error("Failed to load " + src)); };
-          document.body.appendChild(script);
-        });
-      }
-
-      button.addEventListener("click", async function () {
+      button.addEventListener("click", function () {
         if (started) return;
         started = true;
         button.disabled = true;
-        status.textContent = "Safety check accepted. Loading runtime…";
+        status.textContent = "Safety check accepted. Starting WebKit runtime…";
+        panel.hidden = true;
+        consoleNode.hidden = false;
+        hud.hidden = false;
 
-        window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
-        window.LOADER_CONFIG = { ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]" };
-        window.STANDALONE = {
-          title: "ZAND DIGITAL Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])",
-          modular: true,
-          payloads: [
-            { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
-          ]
+        // Only the runner module is deferred. Core runtime files retain the
+        // original static parser-load order used by upstream v0.9.0.
+        var script = document.createElement("script");
+        script.type = "module";
+        script.src = "./src/site.js";
+        script.onload = function () {
+          status.textContent = "";
         };
-
-        try {
-          var scripts = [
-            ["./src/wobkot_bootstrap.js", false],
-            ["./vendor/wobkot/src/misc.js", false],
-            ["./vendor/wobkot/src/ps5/impl.js", false],
-            ["./vendor/wobkot/src/userland.js", false],
-            ["./src/wobkot_adapter.js", false],
-            ["./app.js", false],
-            ["./src/site.js", true]
-          ];
-          for (var i = 0; i < scripts.length; i++) {
-            await loadScript(scripts[i][0], scripts[i][1]);
-          }
-          panel.hidden = true;
-          consoleNode.hidden = false;
-          hud.hidden = false;
-        } catch (error) {
-          status.textContent = "Runtime did not start: " + error.message + ". Reload the page only after checking the console state.";
+        script.onerror = function () {
+          panel.hidden = false;
+          status.textContent = "Runtime did not start. Fully power off the PS5 before trying again.";
           button.disabled = true;
-          started = true;
-        }
+        };
+        document.body.appendChild(script);
       });
     })();
   </script>

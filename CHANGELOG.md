@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.9.7] - 2026-12-30
+
+### Fixed
+* Restore the upstream v0.9.0 static parser-load order for the core Wobkot runtime scripts.
+* Defer only the final `src/site.js` runner module until explicit fresh-boot confirmation, avoiding the v0.9.6 dynamic injection of every core script after the button press.
+* Preserve the native TCP and process-privilege guards in the payload orchestrator; exploit and payload binaries remain unchanged.
+
+### Validation
+* Automated build and real PS5 hardware verification pending.
+
 ## [v0.9.6] - 2026-12-30
 
 ### Fixed

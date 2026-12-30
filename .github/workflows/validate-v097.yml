@@ -1,0 +1,78 @@
+name: Validate ZAND Autoloader v0.9.7 test candidate
+
+on:
+  push:
+    branches: [test/v0.9.7-final-check]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    outputs:
+      full_version: ${{ steps.version.outputs.full_version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run project tests
+        run: make test
+      - name: Read build version
+        id: version
+        shell: bash
+        run: echo "full_version=$(python3 tools/gen_version.py --print)" >> "$GITHUB_OUTPUT"
+      - name: Build installer and PC host
+        env:
+          BUILD_VERSION: ${{ steps.version.outputs.full_version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x build_release.sh
+          ./build_release.sh
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zand-autoloader-linux
+          path: |
+            zand-digital-autoloader-installer_v*.elf
+            zand-digital-autoloader-host_v*.py
+            assets/icon.ico
+          retention-days: 7
+  build-windows:
+    needs: build-linux
+    runs-on: windows-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: zand-autoloader-linux
+          path: .
+      - name: Build Windows executable
+        shell: pwsh
+        run: |
+          $full = "${{ needs.build-linux.outputs.full_version }}"
+          pyinstaller --onefile --noconfirm --icon assets/icon.ico --name "zand-digital-autoloader-host_v$full" "zand-digital-autoloader-host_v$full.py"
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: zand-autoloader-windows
+          path: dist/zand-digital-autoloader-host_v*.exe
+          retention-days: 7

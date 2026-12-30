@@ -60,19 +60,22 @@ with tempfile.TemporaryDirectory() as temporary:
 
     with open(os.path.join(output, "index.html"), encoding="utf-8") as stream:
         html = stream.read()
-    order = [
-        html.find("src/wobkot_bootstrap.js"),
-        html.find("vendor/wobkot/src/misc.js"),
-        html.find("vendor/wobkot/src/ps5/impl.js"),
-        html.find("vendor/wobkot/src/userland.js"),
-        html.find("src/wobkot_adapter.js"),
-        html.find('src="./app.js"'),
-        html.find('type="module" src="./src/site.js"'),
+    runtime = [
+        "./src/wobkot_bootstrap.js",
+        "./vendor/wobkot/src/misc.js",
+        "./vendor/wobkot/src/ps5/impl.js",
+        "./vendor/wobkot/src/userland.js",
+        "./src/wobkot_adapter.js",
+        "./app.js",
+        "./src/site.js",
     ]
-    require(all(position >= 0 for position in order), "modular index is missing runtime scripts")
-    require(order == sorted(order), "Wobkot site module must follow runtime definitions and presentation setup")
-    require("preflight-panel" not in html and "preflight.js" not in html,
-            "obsolete browser-level preflight must not be included")
+    order = [html.find('"' + path + '"') for path in runtime]
+    require(all(position >= 0 for position in order), "modular index is missing deferred runtime scripts")
+    require(order == sorted(order), "deferred runtime scripts are not in dependency order")
+    require('id="preflight-panel"' in html, "fresh-boot confirmation panel is missing")
+    require('button.addEventListener("click"' in html, "runtime must be gated by explicit confirmation")
+    require("<script src=" not in html, "external runtime script must not execute before confirmation")
+    require("preflight.js" not in html, "obsolete browser-level preflight must not be included")
     require(not present("preflight.js"), "obsolete browser-level preflight was staged")
 
 
